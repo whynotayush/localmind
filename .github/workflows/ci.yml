@@ -58,8 +58,8 @@ jobs:
 
       - name: Validate package build
         run: |
-          python -m pip install build setuptools wheel
-          python -m build --no-isolation --wheel
+          python -m pip install "build>=1.2,<2.0"
+          python -m build --wheel
 
       - name: Upload coverage report
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
