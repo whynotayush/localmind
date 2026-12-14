@@ -117,8 +117,13 @@ def audit_repository(root: Path, *, max_file_mb: float = 2.0) -> list[str]:
 
         # Ensure default API binding never accidentally defaults to 0.0.0.0 in source/config
         if rel.startswith("backend/src/") or rel == ".env.example":
-            if "0.0.0.0" in text:
-                issues.append(f"Unsafe 0.0.0.0 host binding found in {rel}")
+            for line in text.splitlines():
+                stripped = line.strip()
+                if stripped.startswith("#"):
+                    continue
+                if "0.0.0.0" in stripped:
+                    issues.append(f"Unsafe 0.0.0.0 host binding found in {rel}")
+                    break
 
     return issues
 
