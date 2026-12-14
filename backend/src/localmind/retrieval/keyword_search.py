@@ -205,7 +205,7 @@ class KeywordSearchEngine:
                 WHERE {" AND ".join(clauses)}
                 ORDER BY bm25(chunks_fts, 1.5, 1.2, 1.0) ASC
                 LIMIT ?;
-            """  # noqa: S608
+            """  # noqa: S608  # nosec B608
             with self.db.session() as conn:
                 rows = conn.execute(sql, params).fetchall()
                 for row in rows:

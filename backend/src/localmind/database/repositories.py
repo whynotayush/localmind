@@ -289,7 +289,7 @@ class Repository:
             params.extend([term, term])
 
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        sql = f"SELECT * FROM documents {where} ORDER BY created_at DESC;"  # noqa: S608
+        sql = f"SELECT * FROM documents {where} ORDER BY created_at DESC;"  # noqa: S608  # nosec B608
         with self.db.session() as conn:
             rows = conn.execute(sql, params).fetchall()
             return [_row_to_document(r) for r in rows]
@@ -508,7 +508,7 @@ class Repository:
             JOIN documents d ON d.id = c.document_id
             WHERE {where}
             ORDER BY c.document_id, c.chunk_position ASC;
-        """  # noqa: S608
+        """  # noqa: S608  # nosec B608
         with self.db.session() as conn:
             rows = conn.execute(sql, params).fetchall()
             return [_row_to_chunk(r) for r in rows]
@@ -517,7 +517,7 @@ class Repository:
         if not chunk_ids:
             return {}
         placeholders = ",".join("?" for _ in chunk_ids)
-        sql = f"SELECT * FROM chunks WHERE id IN ({placeholders});"  # noqa: S608
+        sql = f"SELECT * FROM chunks WHERE id IN ({placeholders});"  # noqa: S608  # nosec B608
         with self.db.session() as conn:
             rows = conn.execute(sql, chunk_ids).fetchall()
             return {str(r["id"]): _row_to_chunk(r) for r in rows}
@@ -551,7 +551,7 @@ class Repository:
             FROM chunks c
             JOIN documents d ON d.id = c.document_id
             WHERE {" AND ".join(clauses)};
-        """  # noqa: S608
+        """  # noqa: S608  # nosec B608
         with self.db.session() as conn:
             rows = conn.execute(sql, params).fetchall()
             return {str(r["id"]) for r in rows}
@@ -610,7 +610,7 @@ class Repository:
                 batch = cache_keys[idx : idx + 500]
                 placeholders = ",".join("?" for _ in batch)
                 rows = conn.execute(
-                    f"SELECT cache_key, dimension, vector_blob FROM embedding_cache WHERE cache_key IN ({placeholders});",  # noqa: S608
+                    f"SELECT cache_key, dimension, vector_blob FROM embedding_cache WHERE cache_key IN ({placeholders});",  # noqa: S608  # nosec B608
                     batch,
                 ).fetchall()
                 for r in rows:

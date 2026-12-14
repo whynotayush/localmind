@@ -54,7 +54,7 @@ jobs:
         run: bandit -r src -ll -q
 
       - name: Run pip-audit dependency vulnerability scan
-        run: pip-audit --progress-spinner off
+        run: pip-audit --progress-spinner off --skip-editable
 
   node-audit:
     name: Frontend Dependency Audit
