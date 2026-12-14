@@ -5,10 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from tests.conftest import make_docx_bytes, make_pdf_bytes
 
 from localmind.core.config import Settings
 from localmind.main import create_app
+from tests.conftest import make_docx_bytes, make_pdf_bytes
 
 
 def test_full_api_workflow_and_restart_persistence(tmp_path: Path) -> None:

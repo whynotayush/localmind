@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from tests.conftest import make_pdf_bytes, make_scanned_pdf_bytes
 
 from localmind.core.config import Settings
 from localmind.core.errors import ExtractionError
@@ -15,6 +14,7 @@ from localmind.embeddings.service import EmbeddingService
 from localmind.ingestion.service import IngestionService
 from localmind.retrieval.keyword_search import KeywordSearchEngine
 from localmind.retrieval.vector_store import NumpyVectorStore
+from tests.conftest import make_pdf_bytes, make_scanned_pdf_bytes
 
 
 def test_ingestion_dedup_failure_isolation_and_complete_deletion(

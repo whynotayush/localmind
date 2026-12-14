@@ -40,16 +40,16 @@ frontend/.vite/
 .pnpm-store/
 
 # LocalMind Runtime Data (even if overridden inside working directory)
-.localmind/
-localmind_data/
-data/
-uploads/
-documents/
-vectors/
-embeddings/
-indexes/
-cache/
-models/
+/.localmind/
+/localmind_data/
+/data/
+/uploads/
+/documents/
+/vectors/
+/embeddings/
+/indexes/
+/cache/
+/models/
 *.db
 *.db-shm
 *.db-wal
@@ -63,10 +63,10 @@ models/
 *.gguf
 
 # Logs & Temp
-logs/
+/logs/
 *.log
-tmp/
-temp/
+/tmp/
+/temp/
 *.tmp
 *.bak
 

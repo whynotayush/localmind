@@ -5,6 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+
+from localmind.core.errors import ExtractionError
+from localmind.extraction.base import extract_document
 from tests.conftest import (
     make_docx_bytes,
     make_pdf_bytes,
@@ -12,9 +15,6 @@ from tests.conftest import (
     make_scanned_pdf_bytes,
     make_xlsx_bytes,
 )
-
-from localmind.core.errors import ExtractionError
-from localmind.extraction.base import extract_document
 
 
 def test_pdf_extraction_preserves_pages(tmp_path: Path) -> None:
