@@ -173,9 +173,11 @@ pnpm build
 python scripts/audit_repo.py --strict
 ```
 
-### Measured Retrieval Benchmark (Offline `hash` Provider, 10 Queries, K=3)
+### Measured Retrieval Benchmark (10 Queries, K=3, ARM CPU)
 
-Run `python scripts/evaluate_retrieval.py --k 3 --provider hash` to reproduce locally:
+Run `python scripts/evaluate_retrieval.py --k 3 --provider hash` (offline) or `--provider fastembed` (cached `BAAI/bge-small-en-v1.5` quantized ONNX) to reproduce locally:
+
+**Offline `hash` Provider (`hash-384`):**
 
 | Mode | Recall@3 | Precision@3 | MRR | nDCG@3 | Mean Latency (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -184,9 +186,20 @@ Run `python scripts/evaluate_retrieval.py --k 3 --provider hash` to reproduce lo
 | `hybrid` (RRF k=60) | 0.9500 | 0.3333 | 1.0000 | 0.9613 | 7.294 |
 | `hybrid+rerank` (Lexical overlap) | 0.9500 | 0.3333 | 1.0000 | 0.9613 | 7.605 |
 
-Synthetic NumPy mmap vector search benchmark (`5,000` vectors × `384` dims, `float32`, ARM CPU): `59.63 ms` upsert, `2.505 ms` mean query latency (`3.456 ms` P95). Live FastAPI server RSS measured at `111.37 MB` during localhost acceptance testing.
+**Neural `BAAI/bge-small-en-v1.5` ONNX Provider (`384d`):**
 
-*Note: Neural FastEmbed (`BAAI/bge-small-en-v1.5`) and live Ollama generation benchmarks depend on downloading the ONNX model and running a local Ollama instance (`pytest -m integration`).*
+| Mode | Recall@3 | Precision@3 | MRR | nDCG@3 | Mean Latency (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `keyword` (SQLite FTS5 BM25) | 1.0000 | 0.5833 | 1.0000 | 0.9920 | 5.688 |
+| `semantic` (`BAAI/bge-small-en-v1.5` ONNX) | 1.0000 | 0.3667 | 1.0000 | 1.0000 | 16.979 |
+| `hybrid` (RRF k=60) | 1.0000 | 0.3667 | 1.0000 | 1.0000 | 14.976 |
+| `hybrid+rerank` (Lexical overlap) | 0.9500 | 0.3333 | 1.0000 | 0.9613 | 15.001 |
+
+Notice how neural embeddings raised semantic & hybrid `Recall@3` and `nDCG@3` to `1.0000`, while enabling lexical reranking slightly lowered multi-document semantic recall (`0.9500`), confirming why reranking stays disabled by default unless evaluated for a specific corpus.
+
+Synthetic NumPy mmap vector search benchmark (`5,000` vectors × `384` dims, `float32`, ARM CPU): `59.63 ms`–`62.18 ms` upsert, `2.505 ms`–`2.776 ms` mean query latency (`3.456 ms`–`5.097 ms` P95). Live FastAPI server RSS measured at `24 MB`–`111 MB` during localhost acceptance testing.
+
+*Note: Live Ollama natural-language generation integration tests require a running local Ollama instance (`pytest -m integration`).*
 
 ---
 

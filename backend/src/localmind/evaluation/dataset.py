@@ -157,6 +157,7 @@ def run_benchmark(
     *,
     k: int = 3,
     embedding_provider: str = "hash",
+    embedding_cache_dir: Path | None = None,
     modes: tuple[tuple[SearchMode, bool], ...] = (
         ("keyword", False),
         ("semantic", False),
@@ -169,6 +170,7 @@ def run_benchmark(
         settings = Settings(
             data_dir=Path(tmpdir),
             embedding_provider=embedding_provider,
+            embedding_cache_dir=embedding_cache_dir,
             llm_provider="mock",
             chunk_size=500,
             chunk_overlap=80,

@@ -167,6 +167,88 @@ def test_full_api_workflow_and_restart_persistence(tmp_path: Path) -> None:
         assert client.get("/api/models/llm").status_code == 200
         assert client.delete(f"/api/collections/{col_id}").status_code == 200
 
+        # Duplicate collection returns 409 Conflict
+        dup_col = client.post("/api/collections", json={"name": "General", "description": "dup"})
+        assert dup_col.status_code == 409
+
+        # Background upload + job polling + single-doc fetch + reindex
+        bg_up = client.post(
+            "/api/documents/upload",
+            data={"collection_id": "default", "background": "true"},
+            files=[
+                (
+                    "files",
+                    (
+                        "async_note.txt",
+                        b"Async indexing verifies job status polling.",
+                        "text/plain",
+                    ),
+                )
+            ],
+        )
+        assert bg_up.status_code == 200
+        bg_item = bg_up.json()["results"][0]
+        assert bg_item["status"] in {"queued", "indexed", "completed"}
+        bg_doc_id = bg_item["document"]["id"]
+        bg_job_id = bg_item["job"]["id"]
+        job_resp = client.get(f"/api/jobs/{bg_job_id}")
+        assert job_resp.status_code == 200
+        assert job_resp.json()["job"]["status"] == "completed"
+
+        assert client.get(f"/api/documents/{bg_doc_id}").status_code == 200
+        assert client.get("/api/documents/nonexistent-id").status_code == 404
+        assert client.post(f"/api/documents/{bg_doc_id}/reindex").status_code == 200
+
+        # Invalid upload fails gracefully inside results without crashing batch
+        bad_up = client.post(
+            "/api/documents/upload",
+            data={"collection_id": "default", "background": "false"},
+            files=[("files", ("../../evil.exe", b"MZ", "application/octet-stream"))],
+        )
+        assert bad_up.status_code == 200
+        assert bad_up.json()["results"][0]["status"] == "failed"
+
+        # Directory import over HTTP
+        import_dir = tmp_path / "http_import"
+        import_dir.mkdir()
+        (import_dir / "imported.txt").write_text(
+            "Imported via HTTP directory endpoint.", encoding="utf-8"
+        )
+        imp_resp = client.post(
+            "/api/documents/import-directory",
+            json={"directory_path": str(import_dir), "collection_id": "default", "recursive": True},
+        )
+        assert imp_resp.status_code == 200
+        assert imp_resp.json()["imported_count"] == 1
+
+        # Conversation history read & delete + cache clear + reindex-all
+        conv_detail = client.get(f"/api/chat/conversations/{conv_id}")
+        assert conv_detail.status_code == 200
+        assert len(conv_detail.json()["messages"]) >= 2
+        assert client.delete(f"/api/chat/conversations/{conv_id}").status_code == 200
+        assert client.get(f"/api/chat/conversations/{conv_id}").status_code == 404
+
+        cache_clear = client.post("/api/models/cache/clear")
+        assert cache_clear.status_code == 200
+        assert cache_clear.json()["cleared_entries"] >= 1
+
+        reindex_all = client.post("/api/documents/reindex-all")
+        assert reindex_all.status_code == 200
+        assert reindex_all.json()["reindexed_count"] == 4
+        assert reindex_all.json()["failed_count"] == 0
+
+        # Delete extra test docs so restart persistence assertion checks exact expected set
+        for extra_id in [bg_doc_id, *imp_resp.json()["imported_document_ids"]]:
+            assert client.delete(f"/api/documents/{extra_id}").status_code == 200
+
+        # Recreate a fresh conversation so restart checks conversation persistence too
+        ask_persist = client.post(
+            "/api/chat/ask",
+            json={"question": "What does conservation of momentum hold in?"},
+        )
+        assert ask_persist.status_code == 200
+        conv_id = ask_persist.json()["conversation_id"]
+
     # Session 2: Simulate full application restart with fresh Settings pointing to same data_dir
     restarted_cfg = Settings(
         data_dir=data_dir,

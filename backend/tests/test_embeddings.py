@@ -11,7 +11,11 @@ from localmind.core.config import Settings
 from localmind.core.errors import EmbeddingError, EmbeddingModelMismatchError
 from localmind.database.connection import DatabaseManager
 from localmind.database.repositories import Repository
-from localmind.embeddings.fastembed_provider import FastEmbedProvider
+from localmind.embeddings.fastembed_provider import (
+    FastEmbedProvider,
+    _encode_wordpiece_batch,
+    _load_wordpiece_vocab,
+)
 from localmind.embeddings.service import EmbeddingService
 
 
@@ -69,3 +73,25 @@ def test_fastembed_refuses_silent_download_when_disabled(tmp_path: Path) -> None
     with pytest.raises(EmbeddingError) as exc_info:
         provider.embed_texts(["hello world"])
     assert "automatic downloads are disabled" in exc_info.value.message
+
+
+def test_wordpiece_tokenizer_and_vocab_loader(tmp_path: Path) -> None:
+    vocab_file = tmp_path / "vocab.txt"
+    vocab_file.write_text("[PAD]\n[UNK]\n[CLS]\n[SEP]\nhello\nworld\n##ing\n", encoding="utf-8")
+    vocab = _load_wordpiece_vocab(vocab_file)
+    assert vocab["hello"] == 4
+
+    input_ids, mask, token_types = _encode_wordpiece_batch(
+        ["Hello worlding unknownword"],
+        vocab=vocab,
+        max_length=16,
+    )
+    assert input_ids.shape == (1, 6)
+    assert int(input_ids[0, 0]) == 2  # [CLS]
+    assert int(input_ids[0, 1]) == 4  # hello
+    assert int(input_ids[0, 2]) == 5  # world
+    assert int(input_ids[0, 3]) == 6  # ##ing
+    assert int(input_ids[0, 4]) == 1  # [UNK]
+    assert int(input_ids[0, 5]) == 3  # [SEP]
+    assert int(mask.sum()) == 6
+    assert int(token_types.sum()) == 0

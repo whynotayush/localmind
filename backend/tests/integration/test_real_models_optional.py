@@ -23,9 +23,11 @@ from localmind.generation.ollama_provider import OllamaProvider
 
 @pytest.mark.integration
 def test_real_fastembed_local_cache(tmp_path: Path) -> None:
+    default_cache = Path.home() / ".localmind" / "cache"
     cfg = Settings(
         data_dir=tmp_path / "int_data",
         embedding_provider="fastembed",
+        embedding_cache_dir=default_cache if default_cache.exists() else None,
         embedding_auto_download=os.getenv("LOCALMIND_TEST_ALLOW_DOWNLOAD", "false").lower()
         == "true",
     )

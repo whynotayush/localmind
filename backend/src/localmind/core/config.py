@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     embedding_model: str = Field(default="BAAI/bge-small-en-v1.5")
     embedding_auto_download: bool = Field(default=False)
     embedding_batch_size: int = Field(default=16, ge=1, le=128)
+    embedding_cache_dir: Path | None = Field(default=None)
     hash_embedding_dim: int = Field(default=384, ge=64, le=1536)
 
     # Hybrid Retrieval & Reranking
@@ -102,6 +103,8 @@ class Settings(BaseSettings):
 
     @property
     def cache_dir(self) -> Path:
+        if self.embedding_cache_dir is not None:
+            return self.embedding_cache_dir.expanduser().resolve()
         return self.data_dir / "cache"
 
     @property

@@ -57,10 +57,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run LocalMind retrieval evaluation and benchmarks")
     parser.add_argument("--k", type=int, default=3)
     parser.add_argument("--provider", default="hash", choices=["hash", "fastembed"])
+    parser.add_argument("--cache-dir", type=Path, default=Path.home() / ".localmind" / "cache")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    summaries = run_benchmark(k=args.k, embedding_provider=args.provider)
+    summaries = run_benchmark(
+        k=args.k,
+        embedding_provider=args.provider,
+        embedding_cache_dir=args.cache_dir if args.cache_dir.exists() else None,
+    )
     vec_bench = benchmark_vector_scale()
 
     if args.json:
