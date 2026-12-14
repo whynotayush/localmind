@@ -1,0 +1,51 @@
+# Reproducible pinned backend dependency lockfile for LocalMind
+# Verified on Python 3.14 (also compatible with Python 3.12 / 3.13)
+# Install optional CPU FastEmbed wheel separately on Windows/Linux/macOS:
+#   pip install -e ".[embeddings]"
+
+# Core API & Configuration
+aiofiles==24.1.0
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+fastapi==0.165.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.20
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+python-multipart==0.0.12
+sniffio==1.3.1
+starlette==1.10.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.55.0
+
+# Vector Math & CPU ONNX Inference
+numpy==2.5.5
+onnxruntime==1.32.0
+
+# Multi-Format Document Extraction
+beautifulsoup4==4.15.0
+et-xmlfile==2.0.0
+lxml==6.1.3
+openpyxl==3.1.5
+pdfplumber==0.11.4
+pillow==13.0.0
+pypdf==4.3.1
+python-docx==1.1.2
+python-pptx==1.0.2
+soupsieve==4.1.5
+XlsxWriter==3.3.6
+
+# Development, Linting, Typing, & Testing
+coverage==7.18.0
+mypy==1.15.0
+mypy-extensions==1.2.0
+pytest==8.3.4
+pytest-asyncio==0.24.0
+pytest-cov==7.1.0
+reportlab==4.2.5
+ruff==0.17.7

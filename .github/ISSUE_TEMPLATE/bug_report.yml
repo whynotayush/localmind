@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a reproducible bug or unexpected behavior in LocalMind
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug! Do **not** attach private documents, API keys, or sensitive logs.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps, endpoints, or files (synthetic/non-sensitive) to reproduce.
+      placeholder: |
+        1. Start backend and frontend
+        2. Upload a synthetic PDF
+        3. Run hybrid search...
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating System & Python / Node versions
+      placeholder: "Windows 11 / Python 3.12 / Node 22"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized Error Output
+      description: Paste only error tracebacks (redact any local file paths or private info).
+      render: shell

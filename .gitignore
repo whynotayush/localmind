@@ -1,0 +1,88 @@
+# LocalMind — .gitignore
+# Keep application data, uploaded documents, models, databases, and secrets strictly outside Git.
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+wheels/
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+.pnpm-store/
+
+# LocalMind Runtime Data (even if overridden inside working directory)
+.localmind/
+localmind_data/
+data/
+uploads/
+documents/
+vectors/
+embeddings/
+indexes/
+cache/
+models/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.npy
+*.npz
+*.onnx
+*.bin
+*.safetensors
+*.gguf
+
+# Logs & Temp
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Personal Test / User Documents
+*.pdf
+*.docx
+*.xlsx
+*.pptx
+!backend/tests/fixtures/**
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
