@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Parameterized SQLite repositories for LocalMind entities."""
 
 from __future__ import annotations

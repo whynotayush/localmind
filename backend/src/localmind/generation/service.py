@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """End-to-end RAG answer generation and citation validation service."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Embedding service: caching, batching, dimension validation, and model-change safety."""
 
 from __future__ import annotations

@@ -1,3 +1,7 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Application service container and FastAPI dependency helpers."""
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ from localmind.ingestion.service import IngestionService
 from localmind.retrieval.hybrid import RetrievalService
 from localmind.retrieval.keyword_search import KeywordSearchEngine
 from localmind.retrieval.vector_store import NumpyVectorStore
+from localmind.security.validation import validate_ollama_url
 
 _PERSISTABLE_KEYS = frozenset(
     {
@@ -98,6 +103,15 @@ class AppContainer:
         candidate = self.settings.model_copy(update=clean_updates)
         if candidate.chunk_overlap >= candidate.chunk_size:
             raise ValidationError("chunk_overlap must be smaller than chunk_size.")
+        if candidate.min_chunk_chars >= candidate.chunk_size:
+            raise ValidationError("min_chunk_chars must be smaller than chunk_size.")
+        if "ollama_base_url" in clean_updates:
+            normalized_url = validate_ollama_url(
+                candidate.ollama_base_url,
+                allow_remote=candidate.allow_remote_ollama,
+            )
+            clean_updates["ollama_base_url"] = normalized_url
+            candidate = candidate.model_copy(update={"ollama_base_url": normalized_url})
 
         self.repo.set_app_settings(clean_updates)
         self.settings = candidate

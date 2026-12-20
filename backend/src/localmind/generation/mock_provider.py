@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Deterministic mock and extractive LLM providers for offline tests and LLM-optional mode."""
 
 from __future__ import annotations

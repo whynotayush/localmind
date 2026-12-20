@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Core configuration, errors, and logging package."""
 
 from localmind.core.config import Settings, default_data_dir

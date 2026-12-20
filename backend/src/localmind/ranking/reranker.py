@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Replaceable reranking interface with CPU-safe lexical and optional cross-encoder support."""
 
 from __future__ import annotations

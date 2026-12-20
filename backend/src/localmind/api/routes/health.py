@@ -1,3 +1,7 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Health, dashboard stats, and system diagnostics routes."""
 
 from __future__ import annotations
@@ -43,6 +47,7 @@ async def health(container: AppContainer = Depends(get_container)) -> dict[str, 
         "host_binding": container.settings.host,
         "fts5_available": container.db.check_fts5_available(),
         "recovered_interrupted_jobs": container.recovered_jobs,
+        "token_auth_enabled": bool(container.settings.api_token),
     }
 
 
@@ -85,6 +90,9 @@ async def diagnostics(container: AppContainer = Depends(get_container)) -> dict[
             "log_content": container.settings.log_content,
             "telemetry_enabled": False,
             "auto_download_models": container.settings.embedding_auto_download,
+            "token_auth_enabled": bool(container.settings.api_token),
+            "ollama_ssrf_guard": not container.settings.allow_remote_ollama,
+            "security_headers_enabled": True,
         },
         "storage": {
             "data_dir": str(container.settings.data_dir),

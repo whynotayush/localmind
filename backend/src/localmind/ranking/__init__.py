@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Ranking fusion and optional reranking package."""
 
 from localmind.ranking.reranker import (

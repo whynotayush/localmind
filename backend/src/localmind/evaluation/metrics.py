@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Information retrieval evaluation metrics (Recall@K, Precision@K, MRR, nDCG@K)."""
 
 from __future__ import annotations

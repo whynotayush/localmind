@@ -15,10 +15,13 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+*.pyd
+backend/src/**/*.c
 *.egg-info/
 .eggs/
 build/
 dist/
+dist-protected/
 wheels/
 .venv/
 venv/

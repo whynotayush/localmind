@@ -1,3 +1,7 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Document upload, directory import, preview, reindex, deletion, and job tracking routes."""
 
 from __future__ import annotations
@@ -10,6 +14,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Uplo
 from localmind.api.deps import AppContainer, get_container
 from localmind.api.schemas import DirectoryImportRequest, serialize_dataclass
 from localmind.core.errors import LocalMindError
+from localmind.security.validation import read_upload_bounded
 
 logger = logging.getLogger("localmind.api.documents")
 router = APIRouter(tags=["documents"])
@@ -52,7 +57,10 @@ async def upload_documents(
     for upload in files:
         raw_name = upload.filename or "untitled"
         try:
-            content = await upload.read()
+            content = await read_upload_bounded(
+                upload,
+                max_bytes=container.settings.max_upload_bytes,
+            )
             if background:
                 doc, job, is_dup = container.ingestion.prepare_background_ingest(
                     filename=raw_name,
@@ -112,6 +120,7 @@ async def import_directory(
         directory_path=body.directory_path,
         collection_id=body.collection_id,
         recursive=body.recursive,
+        allowed_roots=container.settings.allowed_import_root_paths or None,
     )
 
 

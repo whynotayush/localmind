@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Reciprocal Rank Fusion (RRF) for combining heterogeneous ranked lists."""
 
 from __future__ import annotations

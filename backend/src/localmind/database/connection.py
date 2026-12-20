@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """SQLite connection management, transaction wrapper, and FTS5 capability check."""
 
 from __future__ import annotations

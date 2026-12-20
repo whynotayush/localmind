@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """PDF extraction with page preservation and scanned-PDF detection."""
 
 from __future__ import annotations

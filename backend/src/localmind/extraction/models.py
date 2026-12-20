@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Data models for document extraction and diagnostics."""
 
 from __future__ import annotations

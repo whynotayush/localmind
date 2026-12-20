@@ -1,12 +1,19 @@
-"""Security validation for uploaded filenames, paths, and file contents."""
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
+"""Security validation for uploaded filenames, paths, URLs, and file contents."""
 
 from __future__ import annotations
 
 import io
+import ipaddress
 import json
 import re
 import zipfile
 from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
 
 from localmind.core.errors import SecurityViolationError, ValidationError
 
@@ -42,6 +49,104 @@ _OFFICE_REQUIRED_ENTRIES: dict[str, str] = {
 }
 
 _SAFE_CHAR_RE = re.compile(r"[^A-Za-z0-9._ -]+")
+_SENSITIVE_DIR_PARTS = frozenset({".ssh", ".gnupg", ".aws", ".kube", ".git", ".antigem"})
+_FORBIDDEN_SYSTEM_PREFIXES = ("/etc", "/proc", "/sys", "/dev")
+_LOCALHOST_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1"})
+_MAX_ZIP_ENTRIES = 5000
+
+
+def validate_ollama_url(raw_url: str, *, allow_remote: bool = False) -> str:
+    """Validate Ollama endpoint URL against schemes, embedded credentials, and SSRF targets."""
+    cleaned = raw_url.strip().rstrip("/")
+    if not cleaned:
+        raise ValidationError("Ollama base URL cannot be empty.")
+
+    parsed = urlsplit(cleaned)
+    if parsed.scheme.lower() not in {"http", "https"}:
+        raise SecurityViolationError("Ollama URL must use http or https scheme.")
+    if parsed.username is not None or parsed.password is not None:
+        raise SecurityViolationError("Ollama URL must not embed credentials.")
+    if parsed.query or parsed.fragment:
+        raise SecurityViolationError("Ollama URL must not contain query strings or fragments.")
+    if not parsed.hostname:
+        raise ValidationError("Ollama URL is missing a valid hostname.")
+
+    host = parsed.hostname.strip().lower()
+
+    try:
+        ip_obj = ipaddress.ip_address(host)
+    except ValueError:
+        ip_obj = None
+
+    if ip_obj is not None:
+        if ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_unspecified:
+            raise SecurityViolationError(
+                f"Blocked link-local or non-routable IP target '{host}' in Ollama URL."
+            )
+        if not allow_remote and not ip_obj.is_loopback:
+            raise SecurityViolationError(
+                f"Remote Ollama IP '{host}' blocked unless allow_remote_ollama is enabled."
+            )
+    elif not allow_remote and host not in _LOCALHOST_HOSTNAMES:
+        raise SecurityViolationError(
+            f"Remote Ollama host '{host}' blocked unless allow_remote_ollama is enabled."
+        )
+
+    return cleaned
+
+
+def validate_import_directory(
+    directory_path: str | Path,
+    *,
+    allowed_roots: list[Path] | None = None,
+) -> Path:
+    """Validate a directory import target against traversal, sensitive dirs, and roots."""
+    raw = str(directory_path)
+    if not raw.strip() or "\x00" in raw:
+        raise SecurityViolationError("Invalid directory path.")
+
+    target_dir = Path(directory_path).expanduser().resolve()
+    if not target_dir.is_dir():
+        raise ValidationError(f"Directory does not exist: {directory_path}")
+
+    posix_str = target_dir.as_posix()
+    for prefix in _FORBIDDEN_SYSTEM_PREFIXES:
+        if posix_str == prefix or posix_str.startswith(f"{prefix}/"):
+            raise SecurityViolationError("Importing from system directories is not permitted.")
+
+    if any(part.lower() in _SENSITIVE_DIR_PARTS for part in target_dir.parts):
+        raise SecurityViolationError(
+            "Importing from sensitive configuration or key directories is not permitted."
+        )
+
+    if allowed_roots:
+        resolved_roots = [root.expanduser().resolve() for root in allowed_roots]
+        if not any(target_dir.is_relative_to(root) for root in resolved_roots):
+            raise SecurityViolationError("Directory lies outside permitted import roots.")
+
+    return target_dir
+
+
+async def read_upload_bounded(
+    upload: Any,
+    *,
+    max_bytes: int,
+    chunk_size: int = 1024 * 1024,
+) -> bytes:
+    """Stream an UploadFile in bounded chunks and abort early if max_bytes is exceeded."""
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        piece = await upload.read(chunk_size)
+        if not piece:
+            break
+        total += len(piece)
+        if total > max_bytes:
+            raise SecurityViolationError(
+                f"File exceeds maximum allowed size of {max(1, max_bytes // (1024 * 1024))} MB."
+            )
+        chunks.append(piece)
+    return b"".join(chunks)
 
 
 def sanitize_filename(raw_filename: str) -> str:
@@ -147,8 +252,23 @@ def _validate_ooxml_zip(
         raise SecurityViolationError(f"Invalid {file_type.upper()} archive header.")
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            names = set(archive.namelist())
-            total_uncompressed = sum(info.file_size for info in archive.infolist())
+            infos = archive.infolist()
+            if len(infos) > _MAX_ZIP_ENTRIES:
+                raise SecurityViolationError(
+                    f"{file_type.upper()} archive entry count exceeds safety threshold."
+                )
+            names: set[str] = set()
+            total_uncompressed = 0
+            for info in infos:
+                if info.file_size < 0 or info.compress_size < 0:
+                    raise SecurityViolationError(f"Invalid entry sizes in {file_type.upper()}.")
+                entry_norm = info.filename.replace("\\", "/")
+                if entry_norm.startswith("/") or ".." in entry_norm.split("/") or ":" in entry_norm:
+                    raise SecurityViolationError(
+                        f"Path traversal entry detected inside {file_type.upper()} archive."
+                    )
+                names.add(info.filename)
+                total_uncompressed += info.file_size
             if total_uncompressed > max_uncompressed_bytes:
                 raise SecurityViolationError(
                     f"{file_type.upper()} archive uncompressed size exceeds safety limit."

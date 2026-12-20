@@ -1,0 +1,35 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+# Local commit & pre-push security hooks (works offline without external hook clones).
+
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: Gitleaks Secret Scan
+        entry: gitleaks protect --staged --no-banner --redact
+        language: system
+        pass_filenames: false
+
+      - id: localmind-repo-audit
+        name: LocalMind Security, Copyright & Hygiene Audit
+        entry: python3 scripts/audit_repo.py --strict
+        language: system
+        pass_filenames: false
+
+      - id: ruff-check
+        name: Ruff Lint & Security Rules
+        entry: bash -c 'cd backend && ruff check src tests setup_protected.py && cd .. && ruff check --config backend/pyproject.toml scripts'
+        language: system
+        pass_filenames: false
+
+      - id: ruff-format
+        name: Ruff Format Check
+        entry: bash -c 'cd backend && ruff format --check src tests setup_protected.py && cd .. && ruff format --config backend/pyproject.toml --check scripts'
+        language: system
+        pass_filenames: false
+
+      - id: bandit-sast
+        name: Bandit Python SAST
+        entry: backend/.venv/bin/python -m bandit -r backend/src -ll -q
+        language: system
+        pass_filenames: false

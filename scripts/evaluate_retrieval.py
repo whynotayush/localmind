@@ -14,7 +14,9 @@ from localmind.evaluation.dataset import EVALUATION_QUERIES, run_benchmark
 from localmind.retrieval.vector_store import NumpyVectorStore
 
 
-def benchmark_vector_scale(*, num_vectors: int = 5000, dim: int = 384, queries: int = 25) -> dict[str, object]:
+def benchmark_vector_scale(
+    *, num_vectors: int = 5000, dim: int = 384, queries: int = 25
+) -> dict[str, object]:
     """Measure real memory-mapped NumPy search latency for num_vectors x dim vectors."""
     rng = np.random.default_rng(42)
     with TemporaryDirectory() as tmpdir:
@@ -54,7 +56,9 @@ def benchmark_vector_scale(*, num_vectors: int = 5000, dim: int = 384, queries: 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run LocalMind retrieval evaluation and benchmarks")
+    parser = argparse.ArgumentParser(
+        description="Run LocalMind retrieval evaluation and benchmarks"
+    )
     parser.add_argument("--k", type=int, default=3)
     parser.add_argument("--provider", default="hash", choices=["hash", "fastembed"])
     parser.add_argument("--cache-dir", type=Path, default=Path.home() / ".localmind" / "cache")
@@ -90,9 +94,13 @@ def main() -> None:
         print(json.dumps(payload, indent=2))
         return
 
-    print(f"LocalMind Retrieval Evaluation (K={args.k}, queries={len(EVALUATION_QUERIES)}, provider={args.provider})")
+    print(
+        f"LocalMind Retrieval Evaluation (K={args.k}, queries={len(EVALUATION_QUERIES)}, provider={args.provider})"
+    )
     print("-" * 82)
-    print(f"{'Mode':<16} {'Recall@K':>9} {'Prec@K':>9} {'MRR':>9} {'nDCG@K':>9} {'Mean ms':>10} {'P95 ms':>9}")
+    print(
+        f"{'Mode':<16} {'Recall@K':>9} {'Prec@K':>9} {'MRR':>9} {'nDCG@K':>9} {'Mean ms':>10} {'P95 ms':>9}"
+    )
     for s in summaries:
         print(
             f"{s.mode:<16} {s.mean_recall_at_k:>9.4f} {s.mean_precision_at_k:>9.4f} "

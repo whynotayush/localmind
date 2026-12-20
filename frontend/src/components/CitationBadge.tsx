@@ -1,3 +1,5 @@
+// Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 import { useState } from "react";
 import { ChevronDown, ChevronUp, FileText } from "lucide-react";
 import type { VerifiedCitation } from "../api/types";

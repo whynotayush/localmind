@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Keyword retrieval using SQLite FTS5 BM25 with a pure-Python BM25 fallback."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Server-side citation validation package."""
 
 from localmind.citations.models import CitationValidationReport, VerifiedCitation

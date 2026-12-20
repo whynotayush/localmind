@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Strict server-side citation verification against retrieved source metadata."""
 
 from __future__ import annotations

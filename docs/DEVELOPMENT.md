@@ -77,8 +77,11 @@ pnpm test
 pnpm build
 ```
 
-### Repository Security & Hygiene Audit
+### Repository Security, Hygiene & Protected Build
 
 ```bash
 python scripts/audit_repo.py --strict
+gitleaks detect --source . --no-banner
+pre-commit install
+python scripts/build_protected.py --verify
 ```

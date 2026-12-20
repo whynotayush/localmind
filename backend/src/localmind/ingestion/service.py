@@ -1,10 +1,16 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Document ingestion, deduplication, background jobs, reindexing, and deletion."""
 
 from __future__ import annotations
 
 import hashlib
 import logging
+import os
 import uuid
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -32,6 +38,7 @@ from localmind.security.validation import (
     SUPPORTED_EXTENSION_MAP,
     resolve_safe_path,
     sanitize_filename,
+    validate_import_directory,
     validate_upload_content,
 )
 
@@ -107,6 +114,9 @@ class IngestionService:
         storage_path = resolve_safe_path(self.settings.documents_dir, stored_rel)
         storage_path.parent.mkdir(parents=True, exist_ok=True)
         storage_path.write_bytes(content)
+        if os.name == "posix":
+            with suppress(OSError):
+                storage_path.chmod(0o600)
 
         doc = self.repo.create_document(
             document_id=doc_id,
@@ -157,6 +167,9 @@ class IngestionService:
         storage_path = resolve_safe_path(self.settings.documents_dir, stored_rel)
         storage_path.parent.mkdir(parents=True, exist_ok=True)
         storage_path.write_bytes(content)
+        if os.name == "posix":
+            with suppress(OSError):
+                storage_path.chmod(0o600)
 
         doc = self.repo.create_document(
             document_id=doc_id,
@@ -336,17 +349,7 @@ class IngestionService:
     ) -> dict[str, Any]:
         """Import supported files from a local directory safely."""
         self.repo.get_collection(collection_id)
-        if "\x00" in directory_path:
-            raise SecurityViolationError("Invalid directory path.")
-
-        target_dir = Path(directory_path).expanduser().resolve()
-        if not target_dir.is_dir():
-            raise ValidationError(f"Directory does not exist: {directory_path}")
-
-        if allowed_roots and not any(
-            target_dir.is_relative_to(root.expanduser().resolve()) for root in allowed_roots
-        ):
-            raise SecurityViolationError("Directory lies outside permitted import roots.")
+        target_dir = validate_import_directory(directory_path, allowed_roots=allowed_roots)
 
         iterator = target_dir.rglob("*") if recursive else target_dir.iterdir()
         imported: list[str] = []
@@ -355,7 +358,12 @@ class IngestionService:
         skipped = 0
 
         for path in sorted(iterator):
-            if not path.is_file():
+            if path.is_symlink() or not path.is_file():
+                skipped += 1
+                continue
+            resolved_file = path.resolve()
+            if not resolved_file.is_relative_to(target_dir):
+                skipped += 1
                 continue
             if any(part.startswith(".") for part in path.relative_to(target_dir).parts):
                 skipped += 1
@@ -364,7 +372,12 @@ class IngestionService:
                 skipped += 1
                 continue
             try:
-                content = path.read_bytes()
+                file_size = resolved_file.stat().st_size
+                if file_size > self.settings.max_upload_bytes:
+                    raise SecurityViolationError(
+                        f"File exceeds maximum allowed size of {self.settings.max_upload_size_mb} MB."
+                    )
+                content = resolved_file.read_bytes()
                 outcome = self.ingest_bytes(
                     filename=path.name,
                     content=content,

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Deterministic zero-download embedding provider for tests and offline fallback."""
 
 from __future__ import annotations

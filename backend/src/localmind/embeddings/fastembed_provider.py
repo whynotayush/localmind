@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Lazy CPU ONNX embedding provider using FastEmbed with explicit download control."""
 
 from __future__ import annotations

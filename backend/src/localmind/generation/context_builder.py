@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Context window construction with redundancy elimination and prompt-injection framing."""
 
 from __future__ import annotations

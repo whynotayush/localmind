@@ -2,7 +2,7 @@
 
 LocalMind is a local-first, privacy-first Retrieval-Augmented Generation (RAG) engine built from scratch in Python and TypeScript for CPU-only hardware (8 GB RAM target). It indexes local documents into SQLite (with FTS5 BM25 keyword search) and a memory-mapped NumPy cosine vector store, fuses rankings via Reciprocal Rank Fusion (RRF), optionally reranks results, and generates citation-verified answers through a local Ollama LLM.
 
-> **License Status**: License selection is currently **pending** (see [LICENSE](LICENSE)). Public repository visibility does not grant permission to copy, modify, or distribute this codebase until an explicit license is chosen by the repository owner.
+> **License Status**: Proprietary / All Rights Reserved (`Copyright (c) 2026 whynotayush`, see [LICENSE](LICENSE)). Public repository visibility does not grant permission to copy, modify, reverse-engineer, or distribute this codebase until an explicit license is chosen by the repository owner.
 
 ---
 

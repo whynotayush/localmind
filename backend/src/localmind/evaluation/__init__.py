@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Retrieval evaluation metrics and benchmark suite."""
 
 from localmind.evaluation.dataset import EVALUATION_DOCUMENTS, EVALUATION_QUERIES, run_benchmark

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Document extraction and text normalization package."""
 
 from localmind.extraction.base import EXTRACTOR_REGISTRY, extract_document

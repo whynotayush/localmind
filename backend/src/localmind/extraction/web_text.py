@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Extractors for TXT, Markdown, HTML, CSV, and JSON files."""
 
 from __future__ import annotations

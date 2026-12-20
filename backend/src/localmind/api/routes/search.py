@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Semantic, keyword, and hybrid search routes."""
 
 from __future__ import annotations

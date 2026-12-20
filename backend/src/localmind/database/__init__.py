@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """SQLite persistence layer."""
 
 from localmind.database.connection import DatabaseManager

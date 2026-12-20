@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Chunking data models and configuration."""
 
 from __future__ import annotations

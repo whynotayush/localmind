@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Local CPU embedding engine package."""
 
 from localmind.embeddings.base import (

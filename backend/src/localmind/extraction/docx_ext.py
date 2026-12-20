@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """DOCX extraction preserving headings and table content."""
 
 from __future__ import annotations

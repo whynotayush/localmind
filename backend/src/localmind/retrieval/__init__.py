@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Vector, keyword, and hybrid retrieval package."""
 
 from localmind.retrieval.hybrid import (

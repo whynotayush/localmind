@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Pydantic request and response schemas for LocalMind API."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Embedding provider interfaces and model catalog metadata."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Domain exception types for LocalMind."""
 
 from __future__ import annotations

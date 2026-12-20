@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Prompt injection detection and untrusted-context framing."""
 
 from __future__ import annotations

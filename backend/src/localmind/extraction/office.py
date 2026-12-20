@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """XLSX and PPTX extraction preserving sheet names, row groups, and slide numbers."""
 
 from __future__ import annotations

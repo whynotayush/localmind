@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Security validation and prompt-injection defense helpers."""
 
 from localmind.security.prompt_guard import (

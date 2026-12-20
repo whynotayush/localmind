@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Idempotent SQLite schema migrations and interrupted-job recovery."""
 
 from __future__ import annotations

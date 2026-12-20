@@ -1,3 +1,5 @@
+// Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 import { useEffect, useState } from "react";
 import { Eye, Search as SearchIcon } from "lucide-react";
 import { api } from "../api/client";

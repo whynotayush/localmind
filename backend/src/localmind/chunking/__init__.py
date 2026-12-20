@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Structure-aware chunking engine package."""
 
 from localmind.chunking.engine import (

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Hybrid retrieval orchestrator combining semantic, keyword, RRF, and optional reranking."""
 
 from __future__ import annotations

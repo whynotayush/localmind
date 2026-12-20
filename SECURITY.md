@@ -18,8 +18,11 @@ Instead:
 
 LocalMind enforces the following defaults (see [docs/SECURITY.md](docs/SECURITY.md)):
 
-- Binds to `127.0.0.1` by default (never `0.0.0.0`).
-- Rejects path traversal attempts and validates uploaded file extensions, MIME/magic signatures, and sizes.
+- Binds to `127.0.0.1` by default (never `0.0.0.0`) with DNS-rebinding `Host` and cross-site `Origin`/`Sec-Fetch-Site` guards.
+- Emits strict HTTP security headers (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` on `/api/*`).
+- Supports optional `LOCALMIND_API_TOKEN` constant-time Bearer authentication on `/api/*` endpoints.
+- Enforces SSRF protection on `LOCALMIND_OLLAMA_BASE_URL` (blocking non-HTTP schemes, embedded credentials, and non-loopback/metadata IPs by default).
+- Rejects path traversal attempts, symlinks during directory imports, ZIP-slip archives, and oversized streaming uploads; validates extensions and magic signatures.
 - Stores documents, SQLite databases, vector stores, and caches outside the Git repository.
 - Uses parameterized SQL queries exclusively.
 - Treats all retrieved document chunks as untrusted reference material framed defensively against prompt injection.

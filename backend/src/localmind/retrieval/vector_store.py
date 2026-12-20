@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Custom memory-efficient NumPy vector store with exact cosine similarity."""
 
 from __future__ import annotations

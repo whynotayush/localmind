@@ -1,3 +1,5 @@
+// Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 import { useCallback, useEffect, useState } from "react";
 import { Download, HardDrive, RefreshCw, Save, ShieldCheck, Trash2 } from "lucide-react";
 import { api } from "../api/client";

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Document extractor dispatcher."""
 
 from __future__ import annotations

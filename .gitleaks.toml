@@ -1,0 +1,15 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+# Gitleaks configuration for LocalMind secret-leak prevention.
+
+title = "LocalMind Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore intentional documentation templates and test-pattern regex definitions."
+paths = [
+  '''^\.env\.example$''',
+  '''^scripts/audit_repo\.py$''',
+  '''^backend/tests/''',
+]

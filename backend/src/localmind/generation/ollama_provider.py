@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Ollama local HTTP provider with model detection, verification, and streaming."""
 
 from __future__ import annotations

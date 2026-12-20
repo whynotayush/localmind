@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Deterministic structure-aware chunking engine."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """Local LLM generation and RAG orchestration package."""
 
 from localmind.generation.base import ChatMessage, LLMModelInfo, LLMProvider

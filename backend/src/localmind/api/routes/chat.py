@@ -1,3 +1,5 @@
+# Copyright (c) 2026 whynotayush — All Rights Reserved. See LICENSE.
+
 """RAG chat, streaming SSE, and conversation history routes."""
 
 from __future__ import annotations
